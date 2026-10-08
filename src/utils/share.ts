@@ -16,8 +16,15 @@ import { currencyForCountry } from '../constants/countries';
 
 const FUELS = ['Bensiin 95', 'Bensiin 98', 'Diisel', 'LPG'];
 
+// Always the canonical domain, never `window.location.origin`: phones that
+// installed the app from the old kutuse-kaart.vercel.app address still run on
+// it, and the CARTO key is referer-locked to kyts.ee, so a link built from
+// their origin opened a station on a black, tileless map. Dev builds keep
+// their own origin so a share can be tested locally.
+const SHARE_ORIGIN = import.meta.env.PROD ? 'https://kyts.ee' : window.location.origin;
+
 export function stationShareUrl(stationId: string | number): string {
-  return `${window.location.origin}/?station=${encodeURIComponent(String(stationId))}&ref=share`;
+  return `${SHARE_ORIGIN}/?station=${encodeURIComponent(String(stationId))}&ref=share`;
 }
 
 /** "Circle K (Tallinn, Pärnu mnt): 95 €1.959 · Diesel €2.039 — see it on Kyts" */

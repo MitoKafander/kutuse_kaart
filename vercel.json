@@ -29,6 +29,12 @@
   ],
   "redirects": [
     {
+      "source": "/:path((?!api/).*)",
+      "has": [{ "type": "host", "value": "kutuse-kaart.vercel.app" }],
+      "destination": "https://kyts.ee/:path",
+      "permanent": true
+    },
+    {
       "source": "/linn/:slug/",
       "destination": "/linn/:slug",
       "permanent": true
