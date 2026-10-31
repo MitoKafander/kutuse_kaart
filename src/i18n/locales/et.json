@@ -219,6 +219,8 @@
       "notFound": "Tanklat ei leitud. Vali uuesti tankla ja proovi uuesti.",
       "outOfBand": "{{fuel}} hind {{price}} {{currency}} tundub vale (oodatud {{lo}}–{{hi}}). Paranda see rida või tühjenda see ja proovi uuesti.",
       "outOfRange": "Hind {{price}} {{currency}} ei tundu kütusehinnana (oodatud {{lo}}–{{hi}}). Kontrolli koma asukohta.",
+      "rateLimitedAnon": "Anonüümseid sisestusi on praegu liiga palju. Logi sisse või proovi hiljem uuesti.",
+      "rateLimited": "Oled lühikese ajaga sisestanud väga palju hindu. Proovi hiljem uuesti.",
       "generic": "Salvestamine ebaõnnestus. Proovi veel kord — kui see kordub, kontrolli võrguühendust."
     }
   },
@@ -283,6 +285,7 @@
     "notEnoughHistory": "Selle kütuse kohta pole piisavalt ajalugu.",
     "priceLabel": "Hind",
     "voteFailed": "Hääletamine ebaõnnestus.",
+    "voteRateLimited": "Anonüümne hääletamine on praegu piiratud. Logi sisse, et hääletada.",
     "updatePrices": "Uuenda Hinnad",
     "reportLink": "Teata jaamast",
     "aria": {

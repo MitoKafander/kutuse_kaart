@@ -464,6 +464,8 @@
       "notFound": "Degalinė nerasta. Iš naujo pasirinkite degalinę ir bandykite dar kartą.",
       "outOfBand": "{{fuel}} kaina {{price}} {{currency}} atrodo neteisinga (tikėtasi {{lo}}–{{hi}}). Pataisyk šią eilutę arba ją išvalyk ir bandyk dar kartą.",
       "outOfRange": "Kaina {{price}} {{currency}} neatrodo kaip degalų kaina (tikėtasi {{lo}}–{{hi}}). Patikrink skirtuką.",
+      "rateLimitedAnon": "Šiuo metu per daug anoniminių pateikimų. Prisijunkite arba bandykite vėliau.",
+      "rateLimited": "Per trumpą laiką pateikėte labai daug kainų. Bandykite vėliau.",
       "generic": "Išsaugojimas nepavyko. Bandykite dar kartą — jei kartojasi, patikrinkite tinklo ryšį."
     }
   },
@@ -492,6 +494,7 @@
     "notEnoughHistory": "Šiam kurui nepakanka istorijos.",
     "priceLabel": "Kaina",
     "voteFailed": "Balsavimas nepavyko.",
+    "voteRateLimited": "Anoniminis balsavimas šiuo metu ribojamas. Prisijunkite, kad galėtumėte balsuoti.",
     "updatePrices": "Atnaujinti kainas",
     "reportLink": "Pranešti apie stotį",
     "aria": {

@@ -136,7 +136,10 @@ export function StationDrawer({
         { price_id: priceId, user_id: null, vote_type: voteType }
       );
       if (error) {
-        alert(t('stationDrawer.voteFailed') + ' ' + error.message);
+        // Phase 71 caps anonymous votes (an hourly/daily pool, and 2 per price).
+        alert(error.message.includes('rate limit')
+          ? t('stationDrawer.voteRateLimited')
+          : t('stationDrawer.voteFailed') + ' ' + error.message);
       } else {
         localStorage.setItem(votedKey, voteType);
         onVoteSubmitted();

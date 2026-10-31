@@ -464,6 +464,8 @@
       "notFound": "Station not found. Select the station again and try again.",
       "outOfBand": "{{fuel}} price {{price}} {{currency}} looks wrong (expected {{lo}}–{{hi}}). Fix that row or clear it and try again.",
       "outOfRange": "Price {{price}} {{currency}} doesn't look like a fuel price (expected {{lo}}–{{hi}}). Check the decimal point.",
+      "rateLimitedAnon": "Too many anonymous submissions right now. Log in, or try again later.",
+      "rateLimited": "You've submitted a lot of prices in a short time. Try again later.",
       "generic": "Saving failed. Try once more — if it repeats, check your network connection."
     }
   },
@@ -492,6 +494,7 @@
     "notEnoughHistory": "Not enough history for this fuel.",
     "priceLabel": "Price",
     "voteFailed": "Voting failed.",
+    "voteRateLimited": "Anonymous voting is limited right now. Log in to vote.",
     "updatePrices": "Update Prices",
     "reportLink": "Report station",
     "aria": {

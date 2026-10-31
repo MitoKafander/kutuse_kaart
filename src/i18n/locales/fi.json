@@ -466,6 +466,8 @@
       "notFound": "Asemaa ei löytynyt. Valitse asema uudelleen ja yritä uudelleen.",
       "outOfBand": "{{fuel}} hinta {{price}} {{currency}} näyttää väärältä (odotettu {{lo}}–{{hi}}). Korjaa tämä rivi tai tyhjennä se ja yritä uudelleen.",
       "outOfRange": "Hinta {{price}} {{currency}} ei näytä polttoaineen hinnalta (odotettu {{lo}}–{{hi}}). Tarkista desimaalipilkku.",
+      "rateLimitedAnon": "Nimettömiä ilmoituksia on juuri nyt liikaa. Kirjaudu sisään tai yritä myöhemmin uudelleen.",
+      "rateLimited": "Olet ilmoittanut paljon hintoja lyhyessä ajassa. Yritä myöhemmin uudelleen.",
       "generic": "Tallennus epäonnistui. Yritä vielä kerran — jos tämä toistuu, tarkista verkkoyhteys."
     }
   },
@@ -494,6 +496,7 @@
     "notEnoughHistory": "Ei tarpeeksi historiaa tälle polttoaineelle.",
     "priceLabel": "Hinta",
     "voteFailed": "Äänestäminen epäonnistui.",
+    "voteRateLimited": "Nimetöntä äänestämistä on nyt rajoitettu. Kirjaudu sisään äänestääksesi.",
     "updatePrices": "Päivitä hinnat",
     "reportLink": "Ilmoita asemasta",
     "aria": {

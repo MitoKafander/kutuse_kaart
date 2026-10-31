@@ -696,6 +696,11 @@ export function ManualPriceModal({
     const msg: string = err?.message || '';
     if (msg.includes('km from station')) return t('manualPrice.submitError.tooFar');
     if (msg.includes('velocity exceeded')) return t('manualPrice.submitError.tooFast');
+    // Phase 71 flood caps: a shared hourly/daily pool for anonymous callers,
+    // a per-account one for everyone else.
+    if (msg.includes('rate limit')) {
+      return t(msg.includes('anonymous') ? 'manualPrice.submitError.rateLimitedAnon' : 'manualPrice.submitError.rateLimited');
+    }
     // Phase 51 band check: parse the structured trigger message so we can
     // surface the offending fuel slot inline and let the user fix-or-clear
     // that one row instead of the whole batch.

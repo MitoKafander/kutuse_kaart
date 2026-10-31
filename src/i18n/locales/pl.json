@@ -468,6 +468,8 @@
       "notFound": "Nie znaleziono stacji. Wybierz stację ponownie i spróbuj jeszcze raz.",
       "outOfBand": "Cena {{fuel}} {{price}} {{currency}} wygląda na błędną (oczekiwano {{lo}}–{{hi}}). Popraw ten wiersz albo go wyczyść i spróbuj ponownie.",
       "outOfRange": "Cena {{price}} {{currency}} nie wygląda na cenę paliwa (oczekiwano {{lo}}–{{hi}}). Sprawdź przecinek.",
+      "rateLimitedAnon": "Za dużo anonimowych zgłoszeń w tej chwili. Zaloguj się lub spróbuj później.",
+      "rateLimited": "W krótkim czasie zgłoszono bardzo dużo cen. Spróbuj później.",
       "generic": "Zapis nie powiódł się. Spróbuj jeszcze raz — jeśli się powtórzy, sprawdź połączenie z siecią."
     }
   },
@@ -496,6 +498,7 @@
     "notEnoughHistory": "Za mało historii dla tego paliwa.",
     "priceLabel": "Cena",
     "voteFailed": "Głosowanie nie powiodło się.",
+    "voteRateLimited": "Anonimowe głosowanie jest teraz ograniczone. Zaloguj się, aby zagłosować.",
     "updatePrices": "Aktualizuj ceny",
     "reportLink": "Zgłoś stację",
     "aria": {

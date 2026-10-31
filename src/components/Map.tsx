@@ -801,7 +801,18 @@ const FUEL_SHORT: Record<string, string> = {
   'Bensiin 95': '95', 'Bensiin 98': '98', 'Diisel': 'D', 'LPG': 'LPG',
 };
 
-interface PillRow { fuelType: string; price: number; grossPrice: number; isFresh: boolean; isCheapest: boolean; discounted: boolean; }
+interface PillRow { fuelType: string; price: number; grossPrice: number; isFresh: boolean; isCheapest: boolean; discounted: boolean; ageLabel: string; }
+
+// Compact age for a stale pill row ("7 t", "3 p" in Estonian; "7h", "3d" in
+// English). Intl's narrow units localise it with no new translation keys.
+const ageFormatters: Record<string, Intl.NumberFormat> = {};
+function shortAgeLabel(ageMs: number, lang: string): string {
+  const hours = ageMs / 3_600_000;
+  const unit = hours < 48 ? 'hour' : 'day';
+  const key = `${lang}|${unit}`;
+  const fmt = ageFormatters[key] ??= new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'narrow' });
+  return fmt.format(unit === 'hour' ? Math.floor(hours) : Math.round(hours / 24));
+}
 
 // Create a Waze-style price label DivIcon. Supports multi-row content
 // (one row per fuel type) so a station that ranks in top-N for multiple
@@ -831,11 +842,16 @@ function createPriceIcon(
     shadow = '0 2px 12px rgba(250, 204, 21, 0.4)';
   }
 
+  // Stale = older than FRESH_HOURS. A dashed border reads as "check this" at a
+  // glance on every pill, including the yellow cheapest one, where the amber
+  // border alone used to be suppressed (and every pill is yellow when zoomed
+  // out without a fuel filter).
   const anyStale = rows.some(r => !r.isFresh);
-  if (anyStale && !anyCheapest) {
-    borderColor = 'rgba(245, 158, 11, 0.55)';
+  if (anyStale) {
+    borderColor = anyCheapest ? 'rgba(26, 26, 46, 0.55)' : 'rgba(245, 158, 11, 0.75)';
   }
   const borderWidth = anyStale ? 1.5 : 1;
+  const borderStyle = anyStale ? 'dashed' : 'solid';
 
   if (isSelected) {
     const ringColor = isLightMap ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.6)';
@@ -851,6 +867,9 @@ function createPriceIcon(
     const grossStrike = r.discounted
       ? `<span style="font-size:10px;font-weight:500;color:${rowColor};opacity:0.55;text-decoration:line-through;margin-left:3px;">${formatPrice(r.grossPrice, currency)}</span>`
       : '';
+    const ageBadge = !r.isFresh && r.ageLabel
+      ? `<span style="font-size:9px;font-weight:600;color:${rowColor};opacity:0.8;margin-left:2px;white-space:nowrap;">${r.ageLabel}</span>`
+      : '';
     const cardBadge = r.discounted
       ? `<span style="font-size:9px;font-weight:700;color:${anyCheapest ? '#1a1a2e' : '#f59e0b'};margin-left:2px;">★</span>`
       : '';
@@ -858,7 +877,7 @@ function createPriceIcon(
       <div style="width:6px;height:6px;border-radius:50%;background:${brandColor};flex-shrink:0;"></div>
       ${fuelBadge}
       <span style="font-size:12px;font-weight:600;color:${rowColor};letter-spacing:0.2px;">${priceStr}</span>
-      ${cardBadge}${grossStrike}
+      ${cardBadge}${grossStrike}${ageBadge}
     </div>`;
   }).join('');
 
@@ -875,7 +894,7 @@ function createPriceIcon(
     html: `<div${sid} style="
       display: inline-flex; flex-direction: column; gap: 2px;
       background: ${bgColor};
-      border: ${borderWidth}px solid ${borderColor};
+      border: ${borderWidth}px ${borderStyle} ${borderColor};
       border-radius: 12px;
       padding: 4px 10px 4px 6px;
       box-shadow: ${shadow};
@@ -1048,6 +1067,7 @@ export function Map({
   /** Changing this flies the map to the new country's home box. */
   activeCountry?: string,
 }) {
+  const { i18n } = useTranslation();
   // In discovery mode the "cheapest highlight" would collapse the map to a
   // single dot, which breaks the whole footprint view. Force it off here
   // rather than reaching back up the prop chain, so other modes keep the
@@ -1204,11 +1224,11 @@ export function Map({
     const nowMs = Date.now();
     const maxAgeMs = maxPriceAgeHours * 3_600_000;
     const freshMs = FRESH_HOURS * 3_600_000;
-    const map: NativeMap<string, NativeMap<string, { price: number; isFresh: boolean }>> = new NativeMap();
+    const map: NativeMap<string, NativeMap<string, { price: number; isFresh: boolean; ageMs: number }>> = new NativeMap();
     for (const station of workingStations) {
       const indexed = priceIndexByStation.get(station.id);
       if (!indexed) continue;
-      const inner: NativeMap<string, { price: number; isFresh: boolean }> = new NativeMap();
+      const inner: NativeMap<string, { price: number; isFresh: boolean; ageMs: number }> = new NativeMap();
       for (const ft of FUEL_TYPES_ALL) {
         const entry = indexed.get(ft);
         if (!entry) continue;
@@ -1218,7 +1238,7 @@ export function Map({
         // the fixed limit this used to hardcode, so nothing changes until the
         // user drags it. showStaleDemo still overrides for the styling demo.
         if (!showStaleDemo && ageMs > maxAgeMs) continue;
-        inner.set(ft, { price: entry.price, isFresh: ageMs <= freshMs });
+        inner.set(ft, { price: entry.price, isFresh: ageMs <= freshMs, ageMs });
       }
       if (inner.size > 0) map.set(station.id, inner);
     }
@@ -1233,7 +1253,7 @@ export function Map({
     const fuels = focusedFuelType ? [focusedFuelType] : DEFAULT_FUELS;
 
     fuels.forEach(ft => {
-      const candidates: { stationId: string; brand: string; gross: number; net: number; isFresh: boolean; discounted: boolean }[] = [];
+      const candidates: { stationId: string; brand: string; gross: number; net: number; isFresh: boolean; ageMs: number; discounted: boolean }[] = [];
       workingStations.forEach(station => {
         if (viewportBounds && !viewportBounds.contains([station.latitude, station.longitude])) return;
         const data = freshPriceByStationFuel.get(station.id)?.get(ft);
@@ -1246,6 +1266,7 @@ export function Map({
           gross: data.price,
           net,
           isFresh: data.isFresh,
+          ageMs: data.ageMs,
           discounted: hasDiscount(brand, loyaltyDiscounts, applyLoyalty),
         });
       });
@@ -1260,6 +1281,7 @@ export function Map({
           isFresh: c.isFresh,
           isCheapest: i === 0,
           discounted: c.discounted,
+          ageLabel: c.isFresh ? '' : shortAgeLabel(c.ageMs, i18n.language),
         });
         result.set(c.stationId, rows);
       });
@@ -1274,7 +1296,7 @@ export function Map({
     }
 
     return result;
-  }, [workingStations, freshPriceByStationFuel, focusedFuelType, viewportBounds, loyaltyDiscounts, applyLoyalty, zoomLevel]);
+  }, [workingStations, freshPriceByStationFuel, focusedFuelType, viewportBounds, loyaltyDiscounts, applyLoyalty, zoomLevel, i18n.language]);
 
   // Split markers: stations that earned pill rows get pills; others get dots.
   // `highlightCheapest` (when focused fuel): keep only the single cheapest station.
@@ -1658,7 +1680,7 @@ export function Map({
         {markersReady && !showDiscoveryMap && visiblePillStations.map(({ station, rows }) => {
           const isSelected = selectedStation?.id === station.id;
           const showFuelLabel = !focusedFuelType;
-          const rowsHash = rows.map(r => `${r.fuelType},${r.price},${r.grossPrice},${r.isFresh ? 1 : 0},${r.isCheapest ? 1 : 0},${r.discounted ? 1 : 0}`).join(';');
+          const rowsHash = rows.map(r => `${r.fuelType},${r.price},${r.grossPrice},${r.isFresh ? 1 : 0},${r.isCheapest ? 1 : 0},${r.discounted ? 1 : 0},${r.ageLabel}`).join(';');
           const pillHash = `${isSelected ? 1 : 0}|${showFuelLabel ? 1 : 0}|${rowsHash}`;
           const pillKey = String(station.id);
           let entry = pillIconCacheRef.current.get(pillKey);

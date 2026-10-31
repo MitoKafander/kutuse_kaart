@@ -13,7 +13,7 @@
       "destination": "/api/landing?kind=county&slug=:slug"
     },
     {
-      "source": "/((?!api/|assets/).*)",
+      "source": "/((?!api/|assets/|\\.).*)",
       "destination": "/index.html"
     }
   ],
@@ -43,6 +43,33 @@
       "source": "/maakond/:slug/",
       "destination": "/maakond/:slug",
       "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-0Lo/C6WvOuenps3j6+y36BDDxUPqXZPxceLjLYlyQ3U=' 'sha256-SDklgNg+Lrl7M9oFNUvFMBgtP8cXfRXzQXj5GU2olvM=' https://eu-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://sdtwolcoibcobpzgfqxx.supabase.co wss://sdtwolcoibcobpzgfqxx.supabase.co https://ai.kyts.ee https://eu.i.posthog.com https://eu-assets.i.posthog.com https://o4511220127498240.ingest.de.sentry.io https://router.project-osrm.org https://nominatim.openstreetmap.org; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), geolocation=(self), microphone=(), payment=(), usb=(), browsing-topics=()"
+        }
+      ]
     }
   ]
 }

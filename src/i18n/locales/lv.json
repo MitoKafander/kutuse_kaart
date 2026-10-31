@@ -466,6 +466,8 @@
       "notFound": "Stacija netika atrasta. Izvēlies staciju vēlreiz un mēģini vēlreiz.",
       "outOfBand": "{{fuel}} cena {{price}} {{currency}} izskatās nepareiza (gaidāms {{lo}}–{{hi}}). Izlabo šo rindu vai notīri to un mēģini vēlreiz.",
       "outOfRange": "Cena {{price}} {{currency}} neizskatās pēc degvielas cenas (gaidāms {{lo}}–{{hi}}). Pārbaudi komatu.",
+      "rateLimitedAnon": "Pašlaik ir pārāk daudz anonīmu iesniegumu. Pieraksties vai mēģini vēlāk vēlreiz.",
+      "rateLimited": "Īsā laikā iesniegts ļoti daudz cenu. Mēģini vēlāk vēlreiz.",
       "generic": "Saglabāšana neizdevās. Mēģini vēlreiz — ja tas atkārtojas, pārbaudi tīkla savienojumu."
     }
   },
@@ -494,6 +496,7 @@
     "notEnoughHistory": "Nav pietiekamas vēstures par šo degvielu.",
     "priceLabel": "Cena",
     "voteFailed": "Balsošana neizdevās.",
+    "voteRateLimited": "Anonīmā balsošana pašlaik ir ierobežota. Pieraksties, lai balsotu.",
     "updatePrices": "Atjaunināt cenas",
     "reportLink": "Ziņot par staciju",
     "aria": {
