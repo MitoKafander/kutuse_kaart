@@ -1999,6 +1999,8 @@ function App() {
             photoExpanded={isPhotoExpanded}
             onPhotoExpandedChange={setIsPhotoExpanded}
             homeCountry={activeCountry}
+            knownPrices={prices}
+            votes={votes}
           />
         )}
 
@@ -2015,6 +2017,8 @@ function App() {
             onPhotoExpandedChange={setIsPhotoExpanded}
             pendingScanRestore={pendingScanRestore}
             homeCountry={activeCountry}
+            knownPrices={prices}
+            votes={votes}
           />
         )}
 
@@ -2044,6 +2048,8 @@ function App() {
             loadStationsNear={loadNear}
             photoExpanded={isPhotoExpanded}
             onPhotoExpandedChange={setIsPhotoExpanded}
+            knownPrices={prices}
+            votes={votes}
           />
         )}
       </Suspense>

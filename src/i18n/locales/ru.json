@@ -387,6 +387,10 @@
     "turnOff": "Выключить"
   },
   "manualPrice": {
+    "last": {
+      "same": "Та же",
+      "aria": "{{fuel}}: та же, что в прошлый раз, {{price}}"
+    },
     "title": {
       "update": "Новые цены: {{station}}",
       "manual": "Ввести цены",
@@ -450,7 +454,8 @@
       "tooFar": "Вы слишком далеко",
       "aiReading": "ИИ сканирует фото...",
       "takePhoto": "Сфотографируйте тотем цен",
-      "firstChoose": "Сначала выберите станцию"
+      "firstChoose": "Сначала выберите станцию",
+      "enterPrice": "Введите хотя бы одну цену"
     },
     "alert": {
       "priceRange": "Цена должна быть от {{lo}} до {{hi}} {{currency}} ({{type}}: {{value}}).",

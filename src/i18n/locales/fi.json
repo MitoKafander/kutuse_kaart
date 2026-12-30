@@ -389,6 +389,10 @@
     "turnOff": "Käännä pois päältä"
   },
   "manualPrice": {
+    "last": {
+      "same": "Sama",
+      "aria": "{{fuel}}: sama kuin viimeksi, {{price}}"
+    },
     "title": {
       "update": "Uudet hinnat: {{station}}",
       "manual": "Syötä hinnat",
@@ -452,7 +456,8 @@
       "tooFar": "Olet liian kaukana",
       "aiReading": "Tekoäly lukee kuvaa...",
       "takePhoto": "Ota kuva hintataulusta",
-      "firstChoose": "Valitse ensin asema"
+      "firstChoose": "Valitse ensin asema",
+      "enterPrice": "Syötä vähintään yksi hinta"
     },
     "alert": {
       "priceRange": "Hinnan on oltava välillä {{lo}}–{{hi}} {{currency}} ({{type}}: {{value}}).",

@@ -391,6 +391,10 @@
     "turnOff": "Wyłącz"
   },
   "manualPrice": {
+    "last": {
+      "same": "Ta sama",
+      "aria": "{{fuel}}: ta sama co ostatnio, {{price}}"
+    },
     "title": {
       "update": "Nowe ceny: {{station}}",
       "manual": "Wpisz ceny",
@@ -454,7 +458,8 @@
       "tooFar": "Jesteś za daleko",
       "aiReading": "AI skanuje zdjęcie...",
       "takePhoto": "Zrób zdjęcie pylonu cenowego",
-      "firstChoose": "Najpierw wybierz stację"
+      "firstChoose": "Najpierw wybierz stację",
+      "enterPrice": "Wpisz co najmniej jedną cenę"
     },
     "alert": {
       "priceRange": "Cena musi mieścić się w zakresie {{lo}}–{{hi}} {{currency}} ({{type}}: {{value}}).",

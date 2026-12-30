@@ -387,6 +387,10 @@
     "turnOff": "Turn off"
   },
   "manualPrice": {
+    "last": {
+      "same": "Same",
+      "aria": "{{fuel}}: same as last time, {{price}}"
+    },
     "title": {
       "update": "New prices: {{station}}",
       "manual": "Enter prices",
@@ -450,7 +454,8 @@
       "tooFar": "You are too far",
       "aiReading": "AI scans photo...",
       "takePhoto": "Take a photo of the price totem",
-      "firstChoose": "Pick a station first"
+      "firstChoose": "Pick a station first",
+      "enterPrice": "Enter at least one price"
     },
     "alert": {
       "priceRange": "The price must be between {{lo}}–{{hi}} {{currency}} ({{type}}: {{value}}).",

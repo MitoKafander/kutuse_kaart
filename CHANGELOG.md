@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Shipped] - Last price one tap away in the price form, 8 new Terminal stations - 2026-12-30
+
+From in-app feedback ("prefill the form with the earlier prices").
+
+- 🟢 **"Sama" button per fuel.** When a station has a price from the last 30
+  days, the form shows it grey in the field, with its age on a button below the
+  fuel name. One tap enters it, a second tap clears it, and it can be edited
+  after. It is deliberately NOT filled in by itself: an old price sent without
+  a look at the totem would be stamped as fresh. A price voted wrong (net score
+  below zero) is never offered. Hidden while a photo is being read and after
+  it was. Rules in `lastPricesByFuel()` (`src/utils.ts`).
+- 🟢 **Saving an empty form is no longer possible.** It used to close the form
+  as if it had saved; with grey prices in the fields that would mislead. The
+  button now says "Sisesta vähemalt üks hind".
+- 🟢 **Changing the station clears tapped "same" prices** (they belong to the
+  previous station); prices typed by hand still carry over.
+- `price_submitted` gets `same_as_last` = how many prices came unchanged.
+- 🟢 **Data:** new Terminal Ränilinna (Tartu, opened 2026-12-16) plus seven
+  Terminal stations missing since the first import: Mäeküla, Antsla, Toila,
+  Räpina sadam, Mehikoorma, Ristiküla, Piirissaare. Renamed Võru "Premium-7" →
+  "Circle K" and a nameless Maltese forecourt → "Fuel Hub".
+  Scripts: `apply_feedback_triage_2026-12-30.mjs`,
+  `add_missing_terminal_stations_2026-12-30.mjs`.
+
 ## [Shipped] - Growth push, part 1: share, install at the moment of value, weekly numbers - 2026-09-29
 
 Why now, measured: the only time Kyts ever moved was Facebook posting —

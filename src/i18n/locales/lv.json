@@ -389,6 +389,10 @@
     "turnOff": "Izslēgt"
   },
   "manualPrice": {
+    "last": {
+      "same": "Tā pati",
+      "aria": "{{fuel}}: tā pati, kas pēdējoreiz, {{price}}"
+    },
     "title": {
       "update": "Jaunās cenas: {{station}}",
       "manual": "Ievadi cenas",
@@ -452,7 +456,8 @@
       "tooFar": "Tu esi pārāk tālu",
       "aiReading": "AI skenē foto...",
       "takePhoto": "Nofotografē cenu stendu",
-      "firstChoose": "Vispirms izvēlies staciju"
+      "firstChoose": "Vispirms izvēlies staciju",
+      "enterPrice": "Ievadi vismaz vienu cenu"
     },
     "alert": {
       "priceRange": "Cenai jābūt no {{lo}} līdz {{hi}} {{currency}} ({{type}}: {{value}}).",

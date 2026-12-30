@@ -322,6 +322,39 @@ export function isPriceExpired(price: Pick<Price, 'id' | 'reported_at'>, allVote
   return getPriceAgeHours(price, allVotes) > EXPIRY_HOURS;
 }
 
+// How far back the price form reaches for "the last price here". Past a month
+// the figure is no help: every digit has to be retyped anyway.
+export const LAST_PRICE_MAX_DAYS = 30;
+
+/**
+ * The newest price per fuel at one station, for the "same as last time" hint in
+ * the price form. A price that voters have marked wrong (net score below zero)
+ * is skipped, so the form never offers a disputed figure for re-confirmation.
+ */
+export function lastPricesByFuel(
+  stationId: string | number,
+  prices: Price[],
+  allVotes: Vote[],
+  now: number = Date.now(),
+): Record<string, Price> {
+  const oldest = now - LAST_PRICE_MAX_DAYS * 24 * 60 * 60 * 1000;
+  const own = prices.filter(p =>
+    String(p.station_id) === String(stationId) && new Date(p.reported_at).getTime() >= oldest);
+  if (!own.length) return {};
+  const ids = new Set(own.map(p => p.id));
+  const score: Record<string, number> = {};
+  for (const v of allVotes) {
+    if (ids.has(v.price_id)) score[v.price_id] = (score[v.price_id] ?? 0) + (v.vote_type === 'up' ? 1 : -1);
+  }
+  const out: Record<string, Price> = {};
+  for (const p of own) {
+    if ((score[p.id] ?? 0) < 0) continue;
+    const best = out[p.fuel_type];
+    if (!best || new Date(p.reported_at).getTime() > new Date(best.reported_at).getTime()) out[p.fuel_type] = p;
+  }
+  return out;
+}
+
 export function isPriceFresh(price: Pick<Price, 'id' | 'reported_at'>, allVotes: Vote[]): boolean {
   return getPriceAgeHours(price, allVotes) <= FRESH_HOURS;
 }

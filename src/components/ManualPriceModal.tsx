@@ -2,7 +2,8 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { X, Check, Camera, Loader2, AlertTriangle, RefreshCw, MapPin, Upload, ArrowLeft } from 'lucide-react';
 import { supabase } from '../supabase';
-import { getStationDisplayName, haversineKm, getCurrentPositionAsync, geolocationErrorMessageKey, fuelLabel, formatPrice, pricePlaceholder } from '../utils';
+import { getStationDisplayName, haversineKm, getCurrentPositionAsync, geolocationErrorMessageKey, fuelLabel, formatPrice, pricePlaceholder, lastPricesByFuel } from '../utils';
+import type { Price, Vote } from '../types';
 import { CURRENCIES, currencyForCountry, countryForCoords, type CountryCode } from '../constants/countries';
 import { capture, captureReloadSafe } from '../utils/analytics';
 import * as Sentry from '@sentry/react';
@@ -48,6 +49,8 @@ export function ManualPriceModal({
   pendingScanRestore,
   homeCountry = 'EE',
   loadStationsNear,
+  knownPrices,
+  votes,
 }: {
   station: any | null,
   isOpen: boolean,
@@ -68,6 +71,9 @@ export function ManualPriceModal({
    * Latvian pump in Valka cannot come back as "no stations within 500 m".
    */
   loadStationsNear?: (lat: number, lon: number) => Promise<any[]>,
+  /** Every loaded price and vote — the source of the "same as last time" hints. */
+  knownPrices?: Price[],
+  votes?: Vote[],
   // When set, the modal is being re-opened post-reload to resume an
   // interrupted AI scan. Skip the file picker, pre-fill the captured
   // photo + station context, and immediately re-run the scan.
@@ -111,6 +117,14 @@ export function ManualPriceModal({
   // the candidate code reads them the moment the fix is published.
   const [nearStations, setNearStations] = useState<any[]>([]);
   const stationPool = useMemo(() => mergeById(allStations ?? [], nearStations), [allStations, nearStations]);
+  // Last known price per fuel at the chosen station (user feedback 2026-10-09:
+  // "prefill the earlier prices"). Shown grey in the field and entered with one
+  // tap — never typed in for the user, because an old price submitted without a
+  // look at the totem would be stamped as fresh.
+  const lastPrices = useMemo(
+    () => (resolvedStation ? lastPricesByFuel(resolvedStation.id, knownPrices ?? [], votes ?? []) : {}),
+    [resolvedStation, knownPrices, votes],
+  );
   const nearbyFor = async (p: { lat: number; lon: number }): Promise<any[]> => {
     if (!loadStationsNear) return [];
     try {
@@ -842,7 +856,10 @@ export function ManualPriceModal({
         setLoading(false);
         return;
       }
-      capture('price_submitted', { count: inserts.length, from_ai: pricesFromAi, entry_method: entryMethod, attempts });
+      capture('price_submitted', {
+        count: inserts.length, from_ai: pricesFromAi, entry_method: entryMethod, attempts,
+        same_as_last: showLastPrices ? parsed.filter(p => prices[p.type] === lastPriceText(p.type)).length : 0,
+      });
       // Each price row scores +1 in the activity leaderboard formula, so the
       // count doubles as the points just earned (the corner toast shows +N).
       onPricesSubmitted(user?.id ? inserts.length : 0, activeStation);
@@ -899,19 +916,37 @@ export function ManualPriceModal({
   })();
   const currency = currencyForCountry(scanCountry);
   const cur = CURRENCIES[currency];
+  // Not while the photo is being read or after it was: the totem in the picture
+  // is the authority then, and a fuel it left empty should stay empty.
+  const showLastPrices = !pricesFromAi && !isAnalyzing;
+  const lastPriceText = (type: string): string | null => {
+    const p = lastPrices[type];
+    return p ? Number(p.price).toFixed(cur.decimals).replace('.', ',') : null;
+  };
+  const lastPriceAge = (type: string): string => {
+    const h = (Date.now() - new Date(lastPrices[type].reported_at).getTime()) / 3_600_000;
+    if (h < 1) return t('time.justNow');
+    if (h < 24) return t('time.hoursAgo', { count: Math.floor(h) });
+    return t('time.daysAgo', { count: Math.floor(h / 24) });
+  };
+  // Saving with every field empty used to close the form as if it had worked.
+  // With grey last prices in the fields that would read as "saved".
+  const nothingEntered = Object.values(prices).every(p => p.trim() === '');
   const isFabMode = !station && !!allStations;
   const isStationMode = effectiveMode === 'station';
   const submitDistanceKm = (isStationMode && capturedPosition && activeStation)
     ? haversineKm(capturedPosition.lat, capturedPosition.lon, activeStation.latitude, activeStation.longitude)
     : null;
   const tooFar = submitDistanceKm != null && submitDistanceKm > MAX_SUBMIT_KM;
+  const canSubmit = !!activeStation && !nothingEntered
+    && !(isStationMode && (!capturedPosition || !!manualGpsError || tooFar));
 
   // Submit-button label: reflects what the app is actually waiting on,
   // instead of blaming the user with "Vali esmalt tankla" in every state.
   const getSubmitLabel = () => {
     if (loading) return t('manualPrice.submit.saving');
     if (isManualMode) {
-      if (activeStation) return t('manualPrice.submit.save');
+      if (activeStation) return t(nothingEntered ? 'manualPrice.submit.enterPrice' : 'manualPrice.submit.save');
       if (manualGpsError) return t('manualPrice.submit.locationNeeded');
       if (!capturedPosition) return t('manualPrice.submit.waitingGps');
       if (stationCandidates && stationCandidates.length === 0) return t('manualPrice.submit.noStations');
@@ -921,6 +956,7 @@ export function ManualPriceModal({
       if (isStationMode && manualGpsError) return t('manualPrice.submit.locationNeeded');
       if (isStationMode && !capturedPosition) return t('manualPrice.submit.waitingGps');
       if (isStationMode && tooFar) return t('manualPrice.submit.tooFar');
+      if (nothingEntered) return t(isAnalyzing ? 'manualPrice.submit.aiReading' : 'manualPrice.submit.enterPrice');
       return pricesFromAi ? t('manualPrice.submit.confirm') : t('manualPrice.submit.save');
     }
     if (isAnalyzing) return t('manualPrice.submit.aiReading');
@@ -1109,11 +1145,16 @@ export function ManualPriceModal({
           </div>
         )}
 
-        {/* Manual mode: "Muuda jaama" — return to picker, keeping draft prices. */}
+        {/* Manual mode: "Muuda jaama" — return to picker, keeping draft prices,
+            except figures that are this station's own last price: those came
+            from the "same" button and say nothing about the next station. */}
         {isManualMode && activeStation && (
           <button
             type="button"
             onClick={() => {
+              if (showLastPrices) {
+                setPrices(Object.fromEntries(Object.entries(prices).map(([type, v]) => [type, v === lastPriceText(type) ? '' : v])));
+              }
               setResolvedStation(null);
               // Rebuild list from the last captured position rather than
               // re-prompting GPS — the user just wants to pick a different
@@ -1414,9 +1455,38 @@ export function ManualPriceModal({
 
         {(!isManualMode || !!activeStation) && (
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {FUEL_TYPES.map(type => (
-            <div key={type} className="glass-panel flex-between" style={{ padding: '16px', borderRadius: 'var(--radius-md)' }}>
-              <span style={{ fontWeight: '500' }}>{fuelLabel(type, t)}</span>
+          {FUEL_TYPES.map(type => {
+            const last = showLastPrices ? lastPriceText(type) : null;
+            const isSame = last !== null && prices[type] === last;
+            return (
+            <div key={type} className="glass-panel flex-between" style={{ padding: last ? '10px 16px' : '16px', borderRadius: 'var(--radius-md)', gap: '12px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '6px', minWidth: 0 }}>
+                <span style={{ fontWeight: '500' }}>{fuelLabel(type, t)}</span>
+                {/* Stays in place after a tap (second tap clears), so the rows
+                    below never shift under a finger going down the list. */}
+                {last && (
+                  <button
+                    type="button"
+                    aria-pressed={isSame}
+                    aria-label={t('manualPrice.last.aria', { fuel: fuelLabel(type, t), price: formatPrice(Number(lastPrices[type].price), currency) })}
+                    onClick={() => setPrices({ ...prices, [type]: isSame ? '' : last })}
+                    style={{
+                      display: 'inline-flex', alignItems: 'center', gap: '5px',
+                      minHeight: '34px', padding: '4px 10px', borderRadius: '17px', cursor: 'pointer',
+                      background: isSame ? 'var(--color-primary)' : 'var(--color-surface)',
+                      border: `1px solid ${isSame ? 'var(--color-primary)' : 'var(--color-surface-border)'}`,
+                      color: isSame ? 'white' : 'var(--color-text)',
+                      fontSize: '0.8rem', fontWeight: '600', textAlign: 'left',
+                    }}
+                  >
+                    <Check size={14} style={{ flexShrink: 0 }} />
+                    <span>
+                      {t('manualPrice.last.same')}
+                      <span style={{ fontWeight: '400', color: isSame ? 'white' : 'var(--color-text-muted)' }}> · {lastPriceAge(type)}</span>
+                    </span>
+                  </button>
+                )}
+              </div>
               <div style={{ position: 'relative' }}>
                 <span style={{
                   position: 'absolute',
@@ -1427,7 +1497,8 @@ export function ManualPriceModal({
                 <input
                   type="text"
                   inputMode="decimal"
-                  placeholder={pricePlaceholder(currency)}
+                  aria-label={fuelLabel(type, t)}
+                  placeholder={last ?? pricePlaceholder(currency)}
                   value={prices[type]}
                   onChange={e => {
                     // Estonian locale uses comma as the decimal separator.
@@ -1462,17 +1533,18 @@ export function ManualPriceModal({
                 />
               </div>
             </div>
-          ))}
+            );
+          })}
 
           <button
             type="submit"
-            disabled={loading || !activeStation || (isStationMode && (!capturedPosition || !!manualGpsError || tooFar))}
+            disabled={loading || !canSubmit}
             style={{
-              background: activeStation && !(isStationMode && (!capturedPosition || !!manualGpsError || tooFar)) ? 'var(--color-primary)' : 'var(--color-surface)',
-              color: activeStation && !(isStationMode && (!capturedPosition || !!manualGpsError || tooFar)) ? 'white' : 'var(--color-text-muted)',
+              background: canSubmit ? 'var(--color-primary)' : 'var(--color-surface)',
+              color: canSubmit ? 'white' : 'var(--color-text-muted)',
               border: 'none', borderRadius: 'var(--radius-md)',
               padding: '16px', fontSize: '1.1rem', fontWeight: '600', width: '100%', marginTop: '8px',
-              cursor: activeStation && !(isStationMode && (!capturedPosition || !!manualGpsError || tooFar)) ? 'pointer' : 'not-allowed',
+              cursor: canSubmit ? 'pointer' : 'not-allowed',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
             }}
           >

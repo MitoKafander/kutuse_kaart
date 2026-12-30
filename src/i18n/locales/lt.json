@@ -387,6 +387,10 @@
     "turnOff": "Išjungti"
   },
   "manualPrice": {
+    "last": {
+      "same": "Ta pati",
+      "aria": "{{fuel}}: ta pati kaip paskutinį kartą, {{price}}"
+    },
     "title": {
       "update": "Naujos kainos: {{station}}",
       "manual": "Įvesti kainas",
@@ -450,7 +454,8 @@
       "tooFar": "Esate per toli",
       "aiReading": "AI skenuoja nuotrauką...",
       "takePhoto": "Nufotografuokite kainų stendą",
-      "firstChoose": "Pirmiausia pasirinkite degalinę"
+      "firstChoose": "Pirmiausia pasirinkite degalinę",
+      "enterPrice": "Įveskite bent vieną kainą"
     },
     "alert": {
       "priceRange": "Kaina turi būti nuo {{lo}} iki {{hi}} {{currency}} ({{type}}: {{value}}).",
