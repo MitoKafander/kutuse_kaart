@@ -6,8 +6,9 @@ All notable changes to this project will be documented in this file.
 
 From in-app feedback ("prefill the form with the earlier prices").
 
-- 🟢 **"Sama" button per fuel.** When a station has a price from the last 30
-  days, the form shows it grey in the field, with its age on a button below the
+- 🟢 **"Sama" button per fuel.** When a station has a price from the last 24
+  hours (`EXPIRY_HOURS`; first shipped as 30 days, cut the same evening because
+  pump prices move daily), the form shows it grey in the field, with its age on a button below the
   fuel name. One tap enters it, a second tap clears it, and it can be edited
   after. It is deliberately NOT filled in by itself: an old price sent without
   a look at the totem would be stamped as fresh. A price voted wrong (net score

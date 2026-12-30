@@ -322,13 +322,12 @@ export function isPriceExpired(price: Pick<Price, 'id' | 'reported_at'>, allVote
   return getPriceAgeHours(price, allVotes) > EXPIRY_HOURS;
 }
 
-// How far back the price form reaches for "the last price here". Past a month
-// the figure is no help: every digit has to be retyped anyway.
-export const LAST_PRICE_MAX_DAYS = 30;
-
 /**
  * The newest price per fuel at one station, for the "same as last time" hint in
- * the price form. A price that voters have marked wrong (net score below zero)
+ * the price form. Only prices the app still treats as current (EXPIRY_HOURS,
+ * counted from the last upvote like everywhere else): pump prices move daily,
+ * so an older figure is unlikely to be the same and only invites a wrong tap.
+ * A price that voters have marked wrong (net score below zero)
  * is skipped, so the form never offers a disputed figure for re-confirmation.
  */
 export function lastPricesByFuel(
@@ -337,9 +336,9 @@ export function lastPricesByFuel(
   allVotes: Vote[],
   now: number = Date.now(),
 ): Record<string, Price> {
-  const oldest = now - LAST_PRICE_MAX_DAYS * 24 * 60 * 60 * 1000;
   const own = prices.filter(p =>
-    String(p.station_id) === String(stationId) && new Date(p.reported_at).getTime() >= oldest);
+    String(p.station_id) === String(stationId)
+    && now - getEffectiveTimestamp(p, allVotes).getTime() <= EXPIRY_HOURS * 3_600_000);
   if (!own.length) return {};
   const ids = new Set(own.map(p => p.id));
   const score: Record<string, number> = {};

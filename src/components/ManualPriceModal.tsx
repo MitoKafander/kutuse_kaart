@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { X, Check, Camera, Loader2, AlertTriangle, RefreshCw, MapPin, Upload, ArrowLeft } from 'lucide-react';
 import { supabase } from '../supabase';
-import { getStationDisplayName, haversineKm, getCurrentPositionAsync, geolocationErrorMessageKey, fuelLabel, formatPrice, pricePlaceholder, lastPricesByFuel } from '../utils';
+import { getStationDisplayName, haversineKm, getCurrentPositionAsync, geolocationErrorMessageKey, fuelLabel, formatPrice, pricePlaceholder, lastPricesByFuel, getPriceAgeHours } from '../utils';
 import type { Price, Vote } from '../types';
 import { CURRENCIES, currencyForCountry, countryForCoords, type CountryCode } from '../constants/countries';
 import { capture, captureReloadSafe } from '../utils/analytics';
@@ -924,10 +924,8 @@ export function ManualPriceModal({
     return p ? Number(p.price).toFixed(cur.decimals).replace('.', ',') : null;
   };
   const lastPriceAge = (type: string): string => {
-    const h = (Date.now() - new Date(lastPrices[type].reported_at).getTime()) / 3_600_000;
-    if (h < 1) return t('time.justNow');
-    if (h < 24) return t('time.hoursAgo', { count: Math.floor(h) });
-    return t('time.daysAgo', { count: Math.floor(h / 24) });
+    const h = getPriceAgeHours(lastPrices[type], votes ?? []);
+    return h < 1 ? t('time.justNow') : t('time.hoursAgo', { count: Math.floor(h) });
   };
   // Saving with every field empty used to close the form as if it had worked.
   // With grey last prices in the fields that would read as "saved".
