@@ -18,6 +18,8 @@ for 6–8 weeks: **distribution in Tallinn, no new countries or big features.**
   install prompt at the moment of value (CHANGELOG 2026-09-29).
 - **Frozen:** new countries (DE parked — `Notes/Germany_Data_Options.md`),
   big features. Fixes and user feedback only.
+- ⏳ **The checkpoint date has passed and no decision is written down** (noted
+  2026-12-31). Run `npm run kpis`, compare with the targets above, decide with Mikk.
 
 
 Operational quick-start for a fresh/parallel session. Depth lives in `CHANGELOG.md` and workspace memory (`memory/project_kutuse_kaart.md`); this is just enough to get going.
@@ -30,8 +32,13 @@ Operational quick-start for a fresh/parallel session. Depth lives in `CHANGELOG.
 - **Secrets:** local `.env` holds `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `CRON_SECRET`, Sentry. ⚠️ `EIA_API_KEY` lives **only in Vercel env**, not local — local market-insight runs skip EIA. Despite the legacy names, `VITE_SUPABASE_ANON_KEY` holds the `sb_publishable_` key (since the first commit, 2026-04-06) and `SUPABASE_SERVICE_ROLE_KEY` the `sb_secret_` key (local + Vercel, since 2026-09-18).
 - **DB read-only diagnostics:** service-role key in `.env` + `@supabase/supabase-js`; copy the paging loop in `scripts/diagnose_point_spam.js`. PostgREST caps every response at 1000 rows — always page.
 - **Build / verify:** `npm run build` · `npx tsc --noEmit -p tsconfig.app.json` (frontend) · `npx tsc --noEmit -p api/tsconfig.json` (serverless) · `npm run verify:currency` (currency rendering + FX) · `npm run verify:scanner` (scanner country/currency contract) · `node scripts/verify_countries.mjs` (every country's catalog + live boundary fetch) · `node scripts/probe_country_osm.mjs <CC>` (step 0 of a new country) · `node scripts/cache_headroom.mjs` (cache is capped; only matters if the projection changes) · `npm run measure:chains` (after ANY `CHAIN_PATTERNS` edit — lists every raw name each brand swallows, per country). ESLint baseline = 0 errors / ~189 warnings, almost all `no-explicit-any` (deliberate).
-- **Migrations:** DDL run by hand in the Supabase SQL editor (not the MCP). Latest applied = **phase 70** (`explicit_grants` — pins prod's Data API grants ahead of Supabase's 2026-10-30 change; no-op on prod, 2026-09-28). ⚠️ Migrations now go through `supabase db query --linked -f <file>` — the **CLI is authenticated**, see "SQL access" below. Supabase MCP `execute_sql` is **unauthorized** (no access token) — read/verify via the service-role `@supabase/supabase-js` client instead.
-- **DB writes (data fixes):** service-role `.mjs` scripts under `scripts/` (e.g. `apply_station_audit_fix.mjs`, `apply_feedback_triage_2026-07-25.mjs`). `~/.claude/settings.json` allows `Bash(node scripts/*)`. ⚠️ Write these as **named committed scripts** — ad-hoc `_tmp_*.mjs` heredocs that write to prod get **auto-mode-classifier-DENIED** even under that allow rule; a committed `scripts/*.mjs` doing the same writes passes.
+- **Migrations:** DDL run by hand in the Supabase SQL editor (not the MCP). Latest applied = **phase 71** (`crowd_write_guards` — crowd writes bound to the caller, 2026-10-31); phase 70 = `explicit_grants` (2026-09-28). ⚠️ Migrations now go through `supabase db query --linked -f <file>` — the **CLI is authenticated**, see "SQL access" below. Supabase MCP `execute_sql` is **unauthorized** (no access token) — read/verify via the service-role `@supabase/supabase-js` client instead.
+- **DB writes (data fixes):** service-role `.mjs` scripts under `scripts/` (e.g. `apply_station_audit_fix.mjs`, `apply_feedback_triage_2026-07-25.mjs`). `~/.claude/settings.json` allows `Bash(node scripts/*)`. ⚠️ Write these as **named committed scripts** — ad-hoc `_tmp_*.mjs` heredocs that write to prod get **auto-mode-classifier-DENIED** even under that allow rule; a committed `scripts/*.mjs` doing the same writes passes. ⚠️ The Supabase CLI refuses SQL writes in agent mode unless given `--yes`: ask Mikk first, then read the row back. For reads add `--read-only`.
+
+## Verified state (2026-12-30, commits `62130ee` + `a4cfcda`, live)
+- **Price form offers the last price** (`lastPricesByFuel()` in `src/utils.ts`, UI in `ManualPriceModal.tsx`): grey in the field + a "Sama · 9h tagasi" button per fuel. Two deliberate limits: only prices ≤ 24 h old (`EXPIRY_HOURS`, Mikk's call), and never filled in by itself, because an untouched old price would be stamped as fresh. An empty form can't be saved. Checked in a browser; not yet tried on a real phone.
+- **8 Terminal stations added** (Tartu Ränilinna + seven missing since the first import); Estonia = 490 active. They have no prices until someone scans them. Terminal's Oiu site is left out on purpose: boats only.
+- **Both feedback queues handled**; the suggestion behind the price form change is answered in the app.
 
 ## Verified state (2026-09-18)
 - **Off Supabase's legacy API keys:** Vercel + local `SUPABASE_SERVICE_ROLE_KEY` = `sb_secret_` (prod dry-run insight → 200 with real `samples7d` + Gemini text), frontend on `sb_publishable_` since 2026-04-06, `package.json` pins Node 24.x. Legacy keys still **enabled** — disable after a 24h `edge_logs` check (needs the Supabase dashboard login). Detail in CHANGELOG.
@@ -65,8 +72,8 @@ Operational quick-start for a fresh/parallel session. Depth lives in `CHANGELOG.
 
 ## Nine countries — ✅ LIVE (Baltics -09-23, FI -09-24, SE+MT -09-26, NO+DK -09-27, PL -09-28)
 
-Prod: **482 EE + 548 LV + 742 LT + 1,890 FI + 2,955 SE + 69 MT + 2,158 NO + 1,921 DK +
-8,022 PL = 18,787 active stations**. Poland alone is 43% of the catalogue.
+Prod (2026-12-31): **490 EE + 548 LV + 742 LT + 1,890 FI + 2,955 SE + 69 MT + 2,158 NO + 1,921 DK +
+8,022 PL = 18,795 active stations**. Poland alone is 43% of the catalogue.
 Avastuskaart tiers: EE 15 maakonda / 78 valda, LV 5 planning regions / 42 novadi,
 LT 10 apskritys / 60 savivaldybės, FI 19 maakuntaa / 308 kuntaa, SE 21 län / 290 kommuner,
 MT 6 reġjuni / 68 kunsilli lokali, NO 15 fylker / 357 kommuner, DK 5 regioner / 98
@@ -249,7 +256,7 @@ explicit `drop view` of the dependent + the view first.
 ## Next steps (loose priority)
 0. 🔖 **Gemini on prepay: calls WORK** (2026-09-18 prod dry-run insight generated Gemini text). Still open: confirm auto-reload or a low-balance alert in AI Studio → Billing. Camera-scan health: PostHog (`~/.config/kyts/posthog.json`, HogQL on `ai_scan_success`/`ai_scan_failure` with `model_used`/`code`).
 0b. **Disable Supabase legacy anon/service_role keys** once Mikk is logged in to supabase.com in the Playwright browser: 24h `edge_logs` check for legacy use (query in Point `RESUME_HERE.md` 🔖), then Dashboard → Settings → API Keys (reversible). Detail: CHANGELOG 2026-09-18.
-1. **Check feedback** when asked — **TWO channels:** general `feedback` → `v_open_feedback`, AND per-station complaints → `station_reports` / `v_station_report_counts` (no `resolved_at` — closing = taking the action). Never seed prices from feedback; anonymous feedback can't receive replies. Detail in memory `project_kyts_feedback_triage`. Fast path: `node scripts/check_feedback.mjs`. **Both queues empty as of 2026-07-25.** Standing scope call: Jetoil Betooni/Laekvere DP. _(Vald-boundary "double line" FULLY FIXED 2026-07-21 — both layers re-sourced from OSM; see gotcha.)_
+1. **Check feedback** when asked — **TWO channels:** general `feedback` → `v_open_feedback`, AND per-station complaints → `station_reports` / `v_station_report_counts` (no `resolved_at` — closing = taking the action). Never seed prices from feedback; anonymous feedback can't receive replies. Detail in memory `project_kyts_feedback_triage`. Fast path: `node scripts/check_feedback.mjs`. **Both queues handled as of 2026-12-30** (old station reports stay listed, since they have no resolved flag). Standing scope call: Jetoil Betooni/Laekvere DP. _(Vald-boundary "double line" FULLY FIXED 2026-07-21 — both layers re-sourced from OSM; see gotcha.)_
 2. **Diesel timing stays OFF** unless Mikk subscribes to a gasoil feed (~$20-30/mo Twelve Data Grow / EODHD — he declined for now). If he does: wire the feed in `api/_lib/marketInsight/fetchMarketData.ts`, flip `proxyReliable: true` in `api/generate-market-insight.ts`, then **validate it correlates** with EE diesel before trusting it.
 3. **Brand-collector noise outside Estonia.** Measured 2026-09-25 against prod, so use
    these numbers rather than re-guessing: chain-match coverage is **EE 95% · FI 90% ·
@@ -270,6 +277,8 @@ explicit `drop view` of the dependent + the view first.
 5. Progressive TS typing pass (the ~185 `any`s) — only worth doing alongside `supabase gen types typescript`.
 
 ## Gotchas (the time-costing ones)
+- **A local build talks to the PRODUCTION database.** Testing the price form in `vite preview` = block every non-GET request in the browser first, or a test price goes live. The fake GPS also expires: set it again after opening the form.
+- **Is a Terminal station missing?** Their full list with coordinates is the `phpvar = {"stations"…}` JSON inside https://terminalenergia.ee/teenindusjaamad/. New sites are there before OSM has them.
 - **New table = explicit `grant` in the same file (Supabase, from 2026-10-30).** New `public` tables are no longer auto-granted to anon/authenticated/service_role ([discussion](https://github.com/orgs/supabase/discussions/45329)); without grants the app gets `42501 permission denied` even with correct RLS. Grant all three roles what they need, then RLS + policies. Phase 70 pins every existing table's grants, so replaying the schema files into a fresh project needs it run LAST.
 - **Map shows "API KEY REQUIRED" watermark?** CARTO basemaps need a key since 2026 (fixed 2026-09-18, `930110e`). Key = `VITE_CARTO_KEY`, Vercel **Production, type Config** (public by design; Vercel warns about the `VITE_` prefix — ignore). Key is **referer-restricted to kyts.ee + www.kyts.ee** (CARTO rejects `localhost`), so it's NOT in local `.env` → local dev shows the watermark, harmless. Free tier = 5M tiles/mo, non-commercial; manage at carto.com/basemaps/apikey (sign in with info@mikkrosin.ee). CARTO attribution must stay visible (terms).
 - **AI scan / market insight failing with an auth/quota/billing error (not `AI_UPSTREAM_BUSY`)?** Check the Gemini prepay credit balance in AI Studio first. Since 2026-09-13 an empty balance stops the calls instead of billing.
